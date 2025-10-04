@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloomWatch - Plant Bloom Detection</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-seedling me-2"></i>
+                BloomWatch
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#map-section">Map</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#methodology">Methodology</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section bg-light py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold text-success mb-4">
+                        Track Nature's Blooming Events
+                    </h1>
+                    <p class="lead mb-4">
+                        Using NASA satellite data to detect and visualize plant blooming events worldwide. 
+                        Monitor vegetation health and predict bloom patterns for agriculture, ecology, and conservation.
+                    </p>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-success btn-lg">
+                            <i class="fas fa-map-marked-alt me-2"></i>Explore Map
+                        </button>
+                        <button class="btn btn-outline-success btn-lg" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                            <i class="fas fa-camera me-2"></i>Upload Photo
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-image mt-4 mt-lg-0">
+                        <img src="https://images.unsplash.com/photo-1612489846822-1dbb3334d3d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                             alt="Blooming flowers" class="img-fluid rounded shadow">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map-section" class="py-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="text-center mb-4">Global Bloom Monitoring</h2>
+                    
+                    <!-- Status Legend -->
+                    <div class="legend-card card mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">Bloom Status Legend</h6>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="legend-item">
+                                    <span class="status-dot bg-danger"></span>
+                                    <span>No Bloom</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="status-dot bg-warning"></span>
+                                    <span>Starting</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="status-dot bg-success"></span>
+                                    <span>Peak Bloom</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="status-dot bg-secondary"></span>
+                                    <span>Past Bloom</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- Map Container -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Site Info Panel -->
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Site Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="site-info" class="text-center py-4">
+                                <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Click on a location marker to view details</p>
+                            </div>
+                            <div id="site-details" style="display: none;">
+                                <h4 id="site-name" class="text-success"></h4>
+                                <div class="mb-3">
+                                    <span id="bloom-status" class="status-badge badge"></span>
+                                </div>
+                                <p id="site-description" class="card-text"></p>
+                                <div class="site-stats">
+                                    <div class="stat-item">
+                                        <small class="text-muted">Current NDVI</small>
+                                        <div id="current-ndvi" class="fw-bold"></div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <small class="text-muted">Baseline NDVI</small>
+                                        <div id="baseline-ndvi" class="fw-bold"></div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <small class="text-muted">Change</small>
+                                        <div id="ndvi-change" class="fw-bold"></div>
+                                    </div>
+                                </div>
+                                <button id="view-chart-btn" class="btn btn-outline-success w-100 mt-3">
+                                    <i class="fas fa-chart-line me-2"></i>View NDVI Chart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chart Modal -->
+    <div class="modal fade" id="chartModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chartModalTitle">NDVI Time Series</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <canvas id="ndviChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Bloom Photo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="photo-upload-form">
+                        <div class="mb-3">
+                            <label for="photo-upload" class="form-label">Select Photo</label>
+                            <input class="form-control" type="file" id="photo-upload" accept="image/*">
+                        </div>
+                        <div class="mb-3">
+                            <label for="photo-location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="photo-location" placeholder="Enter location">
+                        </div>
+                        <div class="mb-3">
+                            <label for="photo-notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="photo-notes" rows="3" placeholder="Add any observations..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="handlePhotoUpload()">Upload Photo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-5 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h2 class="mb-4">About BloomWatch</h2>
+                    <p class="lead">
+                        BloomWatch leverages NASA Earth observation data to track and visualize plant blooming events across the globe.
+                    </p>
+                    <p>
+                        Our platform uses the Normalized Difference Vegetation Index (NDVI) from satellite imagery to detect 
+                        significant changes in vegetation health, indicating blooming periods.
+                    </p>
+                    <div class="feature-list">
+                        <div class="feature-item d-flex mb-3">
+                            <i class="fas fa-satellite text-success me-3 mt-1"></i>
+                            <div>
+                                <h5>Satellite Monitoring</h5>
+                                <p class="mb-0">Uses MODIS and Sentinel-2 data for accurate vegetation tracking</p>
+                            </div>
+                        </div>
+                        <div class="feature-item d-flex mb-3">
+                            <i class="fas fa-chart-line text-success me-3 mt-1"></i>
+                            <div>
+                                <h5>Real-time Analysis</h5>
+                                <p class="mb-0">Detects bloom events as they happen with our custom algorithm</p>
+                            </div>
+                        </div>
+                        <div class="feature-item d-flex">
+                            <i class="fas fa-users text-success me-3 mt-1"></i>
+                            <div>
+                                <h5>Citizen Science</h5>
+                                <p class="mb-0">Contribute with photo uploads to validate satellite data</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                         alt="Satellite imagery" class="img-fluid rounded shadow">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-seedling me-2"></i>BloomWatch</h5>
+                    <p class="mb-0">Monitoring Earth's blooming events with satellite technology</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">&copy; 2024 BloomWatch. NASA Data Hackathon Project.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Main JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
